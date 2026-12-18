@@ -323,8 +323,28 @@
       }
     }
 
+    updateParallax(tSec) {
+      if (!this.stage) return;
+      const nx = (this.lightX - 0.5);
+      const ny = (this.lightY - 0.5);
+      const driftX = Math.sin(tSec * 0.65) * 4.5;
+      const driftY = Math.cos(tSec * 0.52) * 2.5;
+      this.stage.style.setProperty("--px-bg", `${(-nx * 9).toFixed(2)}px`);
+      this.stage.style.setProperty("--py-bg", `${(-ny * 5).toFixed(2)}px`);
+      this.stage.style.setProperty("--px-mid", `${(nx * 16 + driftX).toFixed(2)}px`);
+      this.stage.style.setProperty("--py-mid", `${(ny * 10 + driftY).toFixed(2)}px`);
+      this.stage.style.setProperty("--px-stage", `${(nx * 24).toFixed(2)}px`);
+      this.stage.style.setProperty("--py-stage", `${(ny * 14).toFixed(2)}px`);
+      this.stage.style.setProperty("--px-fg", `${(nx * 38 - driftX * 0.6).toFixed(2)}px`);
+      this.stage.style.setProperty("--py-fg", `${(ny * 22).toFixed(2)}px`);
+    }
+
     renderMotesOnly() {
-      this.drawMotes((performance.now() - this.startMs) * 0.001);
+      const tSec = (performance.now() - this.startMs) * 0.001;
+      this.lightX += (this.targetX - this.lightX) * 0.1;
+      this.lightY += (this.targetY - this.lightY) * 0.1;
+      this.updateParallax(tSec);
+      this.drawMotes(tSec);
       requestAnimationFrame(() => this.renderMotesOnly());
     }
 
@@ -336,6 +356,7 @@
 
       this.lightX += (this.targetX - this.lightX) * 0.1;
       this.lightY += (this.targetY - this.lightY) * 0.1;
+      this.updateParallax(tSec);
 
       if (src) {
         const sw = src.videoWidth || src.naturalWidth || 1280;

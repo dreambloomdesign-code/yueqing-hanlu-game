@@ -50,14 +50,14 @@
     state.seals[id] = true;
     AUDIO.playGuzhengChord();
     const info = DATA.seals.find((s) => s.id === id);
-    showToast(`✦ 印成「${info ? info.name : id}」`);
+    showToast(`印成「${info ? info.name : id}」`);
     renderSealProgress();
     if (state.currentAct === 4) renderBookmarkCanvas();
   }
 
   function renderSealProgress() {
     const count = Object.values(state.seals).filter(Boolean).length;
-    $("seal-count-label").textContent = `${count} / 4`;
+    $("seal-count-label").textContent = `${count}/4`;
 
     const dock = $("hero-seal-dock");
     dock.querySelectorAll(".seal-medallion").forEach((n) => n.remove());
@@ -100,7 +100,7 @@
     const d = ((Math.round(state.dialDeg) % 360) + 360) % 360;
     state.dialDeg = d;
     $("dial-img").style.transform = `rotate(${d - 195}deg)`;
-    $("dial-deg-txt").textContent = `${d}°`;
+    $("dial-deg-txt").textContent = `${d}度`;
 
     let nearest = DATA.solarTermsAroundHanlu[0];
     let minDiff = 999;
@@ -110,25 +110,25 @@
     });
 
     if (Math.abs(d - 195) <= 3) {
-      $("dial-term-txt").textContent = "寒露 · 195°";
+      $("dial-term-txt").textContent = "寒露 195度";
       $("dial-date-txt").textContent = "10月8日或9日";
       $("dial-ring").classList.add("locked");
       if (!state.dialLocked) {
         state.dialLocked = true;
         $("tab-1a").classList.add("cleared");
         AUDIO.playGuzhengChord();
-        $("dial-title").textContent = "寒露已至 · 太阳到达黄经 195°";
-        $("dial-feedback").textContent = "✦ 校准成功！请点击上方「一之乙 · 露与霜双窗调温」继续实验。";
-        showToast("✦ 黄经 195° 校准成功，开启露霜双窗实验");
+        $("dial-title").textContent = "寒露已至，太阳到达黄经 195度";
+        $("dial-feedback").textContent = "校准成功，请点击上方「一之乙 露与霜双窗调温」继续实验。";
+        showToast("黄经 195度 校准成功，开启露霜双窗实验");
       }
     } else {
       $("dial-ring").classList.remove("locked");
       $("dial-term-txt").textContent = minDiff <= 7 ? nearest.name : "黄道行进";
-      $("dial-date-txt").textContent = minDiff <= 7 ? nearest.date : `距寒露 ${195 - d > 0 ? "+" : ""}${195 - d}°`;
+      $("dial-date-txt").textContent = minDiff <= 7 ? nearest.date : `距寒露 ${Math.abs(195 - d)}度`;
       if (!state.dialLocked) {
         $("dial-feedback").textContent = d < 195
-          ? `当前太阳黄经 ${d}°，继续顺时针拨动 +${195 - d}° 对准寒露（195°）。`
-          : `当前太阳黄经 ${d}°，请逆时针回拨 ${d - 195}° 对准寒露（195°）。`;
+          ? `当前太阳黄经 ${d}度，继续顺时针拨动 ${195 - d}度 对准寒露（195度）。`
+          : `当前太阳黄经 ${d}度，请逆时针回拨 ${d - 195}度 对准寒露（195度）。`;
       }
     }
   }
@@ -193,31 +193,31 @@
     const slider = $("temp-slider");
     slider.addEventListener("input", () => {
       const t = parseInt(slider.value, 10);
-      $("temp-val").textContent = `${t > 0 ? "+" : ""}${t}°C`;
+      $("temp-val").textContent = t < 0 ? `零下${Math.abs(t)}度` : `${t}度`;
       if (t >= 1 && t <= 8) {
         $("fx-dew").style.opacity = "0.95";
         $("fx-frost").style.opacity = "0.08";
-        $("thermal-desc").innerHTML = "<strong>【露点达成 · 液态水珠】</strong> 晴朗少风秋夜，草叶冷却至露点（1°C~8°C），水汽遇冷凝成晶莹秋露。";
+        $("thermal-desc").innerHTML = "<strong>露点达成 液态水珠</strong>：晴朗少风秋夜，草叶冷却至露点（1至8摄氏度），水汽遇冷凝成晶莹秋露。";
         if (!state.seenDew) {
           state.seenDew = true;
           AUDIO.playDewChime();
-          $("flag-dew").textContent = "✓ 已观测露点凝珠（液态水）";
+          $("flag-dew").textContent = "已完成：已观测露点凝珠（液态水）";
           $("flag-dew").style.color = "#8bc2b5";
         }
       } else if (t <= 0) {
         $("fx-dew").style.opacity = "0.12";
         $("fx-frost").style.opacity = "0.98";
-        $("thermal-desc").innerHTML = "<strong>【霜点达成 · 凝华冰晶】</strong> 地表降至 0°C 及以下，水汽直接凝华成霜；温润浙南初霜常远晚于北方。";
+        $("thermal-desc").innerHTML = "<strong>霜点达成 凝华冰晶</strong>：地表降至0摄氏度及以下，水汽直接凝华成霜；温润浙南初霜常远晚于北方。";
         if (!state.seenFrost) {
           state.seenFrost = true;
           AUDIO.playClick(820, 0.08);
-          $("flag-frost").textContent = "✓ 已观测凝华成霜（固态冰晶）";
+          $("flag-frost").textContent = "已完成：已观测凝华成霜（固态冰晶）";
           $("flag-frost").style.color = "#9ad6ff";
         }
       } else {
         $("fx-dew").style.opacity = "0.1";
         $("fx-frost").style.opacity = "0";
-        $("thermal-desc").textContent = "秋温尚暖（>8°C），请继续向左调低温度，先后探访「露点」与「成霜」。";
+        $("thermal-desc").textContent = "秋温尚暖（高于8摄氏度），请继续向左调低温度，先后探访露点与成霜。";
       }
       if (state.seenDew && state.seenFrost) $("thermal-quiz").style.display = "flex";
     });
@@ -277,7 +277,7 @@
         renderGeeseHotspots(true);
         if (state.geeseFound.size === 3) {
           $("tab-2a").classList.add("cleared");
-          showToast("✦ 初候线索集齐！可切换至「二候 · 雀入大水为蛤」");
+          showToast("初候线索集齐，可切换至二候 雀入大水为蛤");
         }
       };
       layer.appendChild(btn);
@@ -304,10 +304,10 @@
             state.clamSolved.add(c.id);
             AUDIO.playDewChime();
             card.classList.add("solved");
-            card.querySelector(".clam-slip-btns").innerHTML = `<span style="font-family:var(--font-sans);font-size:11px;color:#b8f0df;">✓ ${c.explain}</span>`;
+            card.querySelector(".clam-slip-btns").innerHTML = `<span style="font-family:var(--font-sans);font-size:11px;color:#b8f0df;">已辨析：${c.explain}</span>`;
             if (state.clamSolved.size === DATA.clamSortCards.length) {
               $("tab-2b").classList.add("cleared");
-              showToast("✦ 二候辨真完成！可步入「三候 · 菊有黄华」");
+              showToast("二候辨真完成，可步入三候 菊有黄华");
             }
           } else {
             AUDIO.playClick(260, 0.08);
@@ -327,7 +327,7 @@
       const ratio = Math.max(0, Math.min(1, (14.5 - hrs) / 4.0));
       $("act2-video").style.filter = `brightness(${0.84 + ratio * 0.24}) saturate(${0.82 + ratio * 0.36})`;
       if (hrs <= 11.5) {
-        $("h2c-body").innerHTML = `<strong>【短日照触发 · 菊有黄华】</strong> 日照缩至 ${hrs.toFixed(1)} 小时，诱发秋菊花芽分化，满园金菊渐次盛放。`;
+        $("h2c-body").innerHTML = `<strong>短日照触发 菊有黄华</strong>：日照缩至 ${hrs.toFixed(1)} 小时，诱发秋菊花芽分化，满园金菊渐次盛放。`;
         if (!state.chrysBloomed) {
           state.chrysBloomed = true;
           $("tab-2c").classList.add("cleared");
@@ -339,7 +339,7 @@
     });
   }
 
-  // ==================== 第三幕：实拍感 gflow 三态刻纸枫叶实验 & 采茶 ====================
+  // ==================== 第三幕：实拍感三态刻纸枫叶实验 & 采茶 ====================
   function openAct3Sub(sub) {
     $("tab-3a").classList.toggle("active", sub === "a");
     $("tab-3b").classList.toggle("active", sub === "b");
@@ -363,7 +363,7 @@
       $("chl-val").textContent = `${c}%`;
       $("ant-val").textContent = `${a}%`;
 
-      // 用三张真实 gflow 乐清细纹刻纸枫叶标本（青绿/秋黄/朱红）做物理权重叠化，杜绝编程色块
+      // 用三张真实乐清细纹刻纸枫叶标本（青绿/秋黄/朱红）做物理权重叠化，杜绝编程色块
       const wG = Math.max(0, Math.min(1, (c - 15) / 75));
       const wR = Math.max(0, Math.min(1, (a - 15) / 75)) * (1 - wG * 0.65);
       const wY = Math.max(0.05, (1 - wG) * (1 - wR * 0.8));
@@ -373,25 +373,25 @@
       $("maple-red").style.opacity = Math.min(1, wR * 1.15).toFixed(2);
 
       if (c <= 35 && a <= 35) {
-        $("leaf-state-label").textContent = "鎏金黄叶 · 叶绿素降解，类胡萝卜素显露";
+        $("leaf-state-label").textContent = "鎏金黄叶，叶绿素降解，类胡萝卜素显露";
         if (!state.leafYellow) {
           state.leafYellow = true;
           AUDIO.playDewChime();
-          $("flag-yellow").textContent = "✓ 已达成鎏金黄叶（叶绿素衰减）";
+          $("flag-yellow").textContent = "已达成 鎏金黄叶（叶绿素衰减）";
           $("flag-yellow").style.color = "#fae09e";
         }
       } else if (c <= 30 && a >= 70) {
-        $("leaf-state-label").textContent = "雁荡朱砂红枫 · 昼夜温差促花青素积累";
+        $("leaf-state-label").textContent = "雁荡朱砂红枫，昼夜温差促花青素积累";
         if (!state.leafRed) {
           state.leafRed = true;
           AUDIO.playDewChime();
-          $("flag-red").textContent = "✓ 已达成雁荡红枫（花青素积累）";
+          $("flag-red").textContent = "已达成 雁荡红枫（花青素积累）";
           $("flag-red").style.color = "#ff8f82";
         }
       } else if (c > 55) {
-        $("leaf-state-label").textContent = "青瓷绿叶 · 叶绿素仍占主导";
+        $("leaf-state-label").textContent = "青瓷绿叶，叶绿素仍占主导";
       } else {
-        $("leaf-state-label").textContent = "秋色过渡 · 多种植物色素共显";
+        $("leaf-state-label").textContent = "秋色过渡，多种植物色素共显";
       }
       if (state.leafYellow && state.leafRed) $("tab-3a").classList.add("cleared");
     }
@@ -420,7 +420,7 @@
         $("tea-note").textContent = `已采入竹篓：${state.teaPicked.size} / 5 枚一芽一叶雁荡秋茶`;
         if (state.teaPicked.size === DATA.teaBudSpots.length) {
           $("tab-3b").classList.add("cleared");
-          $("tea-note").textContent = "✦ 满篓清香！北方抢墒播冬麦，浙南晚稻采秋茶，同一节气山海各有滋味。";
+          $("tea-note").textContent = "满篓清香，北方抢墒播冬麦，浙南晚稻采秋茶，同一节气山海各有滋味。";
           unlockSeal("tea");
         }
       };
@@ -454,7 +454,7 @@
           btn.classList.add("correct");
           state.chongyangSolved = true;
           $("tab-4a").classList.add("cleared");
-          $("chongyang-fb").textContent = "✦ 准确！重阳依农历、寒露依太阳黄经 195°，故相近却不年年重合。请切换「四之乙」合印专属手账书签！";
+          $("chongyang-fb").textContent = "准确！重阳依农历，寒露依太阳黄经 195度，故相近却不年年重合。请切换四之乙合印专属手账书签。";
           unlockSeal("lantern");
         } else {
           btn.classList.add("wrong");
@@ -577,29 +577,21 @@
       ctx.stroke();
     }
 
-    // Center accordion fold crease highlight
-    ctx.strokeStyle = "rgba(140, 102, 48, 0.22)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(806, 46);
-    ctx.lineTo(806, H - 46);
-    ctx.stroke();
-
-    // Red cinnabar chop seal (rounded carving)
+    // Red cinnabar chop seal (rounded carving, zero vertical divider line)
     ctx.fillStyle = "#c93228";
     ctx.beginPath();
     ctx.roundRect(844, 62, 74, 34, 8);
     ctx.fill();
     ctx.fillStyle = "#fbf4e3";
-    ctx.font = 'bold 19px "Noto Serif SC", "Songti SC", "SimSun", serif';
+    ctx.font = 'bold 18px "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif';
     ctx.fillText("寒露", 861, 86);
 
     ctx.fillStyle = "#162f4a";
-    ctx.font = 'bold 42px "Noto Serif SC", "Songti SC", "SimSun", serif';
+    ctx.font = 'bold 40px "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif';
     ctx.fillText("触摸时间", 842, 150);
     ctx.fillStyle = "#8a5a26";
-    ctx.font = '18px "Noto Serif SC", "Songti SC", "SimSun", serif';
-    ctx.fillText("寒露 · 纸纹秋信 · 太阳黄经 195°", 842, 186);
+    ctx.font = '17px "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText("寒露 纸纹秋信 太阳黄经 195度", 842, 186);
 
     const chosen = DATA.seals.filter((s) => state.workshopSelected.has(s.id));
     for (let i = 0; i < chosen.length; i++) {
@@ -611,7 +603,7 @@
       const cy = 286 + row * 148;
       if (img) ctx.drawImage(img, cx - 56, cy - 56, 112, 112);
       ctx.fillStyle = "#162f4a";
-      ctx.font = '15px "Noto Serif SC", "Songti SC", "SimSun", serif';
+      ctx.font = '15px "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif';
       ctx.textAlign = "center";
       ctx.fillText(s.name, cx, cy + 74);
       ctx.textAlign = "left";
@@ -619,13 +611,13 @@
 
     const motto = DATA.mottos[state.selectedMottoIdx] || DATA.mottos[0];
     ctx.fillStyle = "#2b3e52";
-    ctx.font = '16px "Noto Serif SC", "Songti SC", "SimSun", serif';
+    ctx.font = '16px "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif';
     ctx.fillText(motto.slice(0, 20), 844, 588);
     if (motto.length > 20) ctx.fillText(motto.slice(20), 844, 616);
 
     ctx.fillStyle = "rgba(22,47,74,0.52)";
-    ctx.font = '12px "Microsoft YaHei", sans-serif';
-    ctx.fillText("浙江乐清细纹刻纸 · 二十四节气数字互动体验手账", 844, 654);
+    ctx.font = '12px "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText("浙江乐清细纹刻纸 二十四节气数字互动体验手账", 844, 654);
   }
 
   function initCodex() {
@@ -690,6 +682,27 @@
       setTimeout(() => rip.remove(), 700);
     });
 
+    function toggleDepthInspect(force) {
+      const st = $("stage");
+      const on = typeof force === "boolean"
+        ? (st.classList.toggle("depth-inspect-active", force), force)
+        : st.classList.toggle("depth-inspect-active");
+      const btn = $("btn-depth");
+      if (btn) {
+        btn.classList.toggle("active", on);
+        const sp = btn.querySelector("span");
+        if (sp) sp.textContent = on ? "合拢景深" : "四层景深";
+      }
+    }
+
+    if ($("btn-depth")) $("btn-depth").onclick = () => toggleDepthInspect();
+    if ($("btn-exit-depth")) $("btn-exit-depth").onclick = () => toggleDepthInspect(false);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && $("stage").classList.contains("depth-inspect-active")) {
+        toggleDepthInspect(false);
+      }
+    });
+
     $("btn-light").onclick = () => {
       if (!window.paperLighting) return;
       const on = window.paperLighting.toggle();
@@ -742,7 +755,7 @@
         a.href = url;
         a.download = "触摸时间_寒露纸纹秋信_专属刻纸书签.png";
         a.click();
-        showToast("✦ 已保存专属寒露刻纸书签 PNG");
+        showToast("已保存专属寒露刻纸书签图片");
       } catch (err) {
         showToast("请通过 start_game.bat 本地服务或在线链接打开以启用一键导出。");
       }

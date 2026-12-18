@@ -8,8 +8,8 @@
   --gold-bright: #fff1c2;
   --celadon-soft: #9ed9cb;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --font-serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
-  --font-sans: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-serif: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -205,7 +205,7 @@ html, body {
 .act-pill:hover .dot, .act-pill.active .dot { transform: rotate(135deg) scale(1.2); border-color: var(--gold-bright); }
 .act-pill.done .dot { background: var(--gold-bright); box-shadow: 0 0 12px var(--gold-bright); }
 
-/* 右上工具栏：完全采用 gflow 专门生成的精雕图标 + 无框浮影小字（彻底告别黑框按钮！） */
+/* 右上工具栏：定制立体雕件图标 + 无框浮影小字 */
 .hud-actions {
   display: flex;
   align-items: center;
@@ -253,12 +253,11 @@ html, body {
 .screen {
   position: absolute;
   inset: 0;
+  display: none;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.65s ease;
-  z-index: 10;
 }
-.screen.active { opacity: 1; pointer-events: auto; z-index: 20; }
+.screen.active { display: block; opacity: 1; pointer-events: auto; z-index: auto; }
 
 .bg-video, .bg-art {
   position: absolute;
@@ -274,14 +273,14 @@ html, body {
 .title-stage {
   position: absolute;
   inset: 0;
-  z-index: 18;
+  z-index: 28;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 78px 46px 26px;
+  padding: 86px 112px 26px 112px;
   background:
-    linear-gradient(96deg, rgba(10, 22, 38, 0.52) 0%, rgba(10, 22, 38, 0.14) 40%, transparent 66%),
-    linear-gradient(0deg, rgba(8, 18, 32, 0.62) 0%, rgba(8, 18, 32, 0.18) 15%, transparent 30%);
+    linear-gradient(96deg, rgba(10, 22, 38, 0.56) 0%, rgba(10, 22, 38, 0.16) 42%, transparent 66%),
+    linear-gradient(0deg, rgba(8, 18, 32, 0.68) 0%, rgba(8, 18, 32, 0.2) 16%, transparent 32%);
 }
 
 .hero-block { max-width: 660px; margin-top: 8px; }
@@ -334,7 +333,7 @@ html, body {
   flex-wrap: wrap;
 }
 
-/* ==================== 全套由 Google Flow 实体雕刻匾额/青瓷佩/铜雕环驱动的定制按钮 ==================== */
+/* ==================== 全套实体雕刻匾额/青瓷佩/铜雕环定制按钮 ==================== */
 /* 定制大主匾：plaque_red_hero.png */
 .gf-plaque-hero {
   position: relative;
@@ -525,11 +524,10 @@ html, body {
 }
 .floating-seals-label {
   font-size: 12.5px;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.14em;
   color: var(--gold-bright);
   text-shadow: 0 2px 10px rgba(6, 14, 24, 0.95);
-  padding-right: 10px;
-  border-right: 1px solid rgba(250, 224, 158, 0.5);
+  padding-right: 8px;
 }
 .seal-medallion {
   display: flex;
@@ -561,11 +559,11 @@ html, body {
 .stage-overlay {
   position: absolute;
   inset: 0;
-  z-index: 18;
+  z-index: 28;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 72px 30px 18px;
+  padding: 72px 108px 18px;
   pointer-events: none;
 }
 .stage-overlay > * { pointer-events: auto; }
@@ -575,6 +573,7 @@ html, body {
   align-items: center;
   gap: 20px;
   align-self: flex-start;
+  margin-left: 12px;
 }
 
 .sub-link {
@@ -596,13 +595,13 @@ html, body {
   border-bottom-color: var(--gold-bright);
   filter: drop-shadow(0 0 10px rgba(255, 224, 150, 0.65));
 }
-.sub-link.cleared::after { content: " ✦"; color: var(--celadon-soft); }
+.sub-link.cleared::after { content: "（已完成）"; font-size: 11px; color: var(--celadon-soft); }
 
 /* 底部柔雾叙事带（极简无黑框压景，完全以光影透出主体画面） */
 .bottom-dock {
-  background: linear-gradient(180deg, transparent 0%, rgba(12, 26, 44, 0.56) 36%, rgba(10, 22, 38, 0.84) 100%);
-  margin: 0 -30px -18px;
-  padding: 24px 32px 16px;
+  background: linear-gradient(180deg, transparent 0%, rgba(10, 22, 38, 0.66) 34%, rgba(8, 18, 32, 0.9) 100%);
+  margin: 0 -108px -18px;
+  padding: 24px 112px 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -895,14 +894,17 @@ html, body {
   padding: 6px 2px;
 }
 .motto-arrow {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(250, 224, 158, 0.75);
-  background: rgba(16, 35, 56, 0.72);
+  width: auto;
+  height: auto;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(250, 224, 158, 0.18);
   color: var(--gold-bright);
   cursor: pointer;
-  font-size: 13px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -969,9 +971,168 @@ html, body {
 
 .vo-line {
   font-size: 13px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: rgba(255, 249, 236, 0.94);
-  border-left: 2.5px solid #e44a3c;
-  padding-left: 11px;
+  padding-left: 0;
   text-shadow: 0 2px 10px rgba(6, 14, 24, 0.98);
+}
+
+/* ==================== 浙江乐清细纹刻纸：真四层立体景深系统与 2.5D 拆解透视 ==================== */
+#stage {
+  perspective: 1550px;
+}
+#paper-gl-canvas,
+.screen.active .center-prop-stage,
+.cutout-plane {
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease, opacity 0.45s ease;
+  will-change: transform;
+}
+
+#paper-gl-canvas {
+  transform: translate3d(var(--px-bg, 0px), var(--py-bg, 0px), 0) scale(1.02);
+}
+
+.cutout-plane {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cutout-plane img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 第2层：青瓷云纹与浅渚秋苇剪纸衬层 */
+.cutout-mid {
+  z-index: 8;
+  opacity: 0.9;
+  transform: translate3d(var(--px-mid, 0px), var(--py-mid, 0px), 0) scale(1.045);
+  filter: drop-shadow(0 8px 18px rgba(6, 16, 30, 0.58)) drop-shadow(0 0 12px rgba(255, 232, 164, 0.24));
+}
+
+/* 第3层交互器物立体浮空投影增强 */
+.screen.active .center-prop-stage {
+  position: relative;
+  z-index: 12;
+  transform: translate3d(var(--px-stage, 0px), var(--py-stage, 0px), 0);
+}
+
+/* 第4层：前景黛蓝回纹窗棂与朱砂垂枫枝透雕帷幕（处于交互栏之后、场景与道具之前，营造真实舞台景深框） */
+.cutout-fg {
+  z-index: 16;
+  transform: translate3d(var(--px-fg, 0px), var(--py-fg, 0px), 0) scale(1.04);
+  filter: drop-shadow(10px 14px 20px rgba(4, 10, 20, 0.84)) drop-shadow(0 0 14px rgba(255, 224, 146, 0.18));
+}
+
+/* 点击「四层景深」开启 2.5D 等轴测错层拆解展示模式（四张错层宣纸稳妥居中排布，互不遮挡不裁边） */
+#stage.depth-inspect-active {
+  background: radial-gradient(ellipse at 50% 48%, #264869 0%, #10243a 68%, #091322 100%);
+}
+#stage.depth-inspect-active .cinema-vignette,
+#stage.depth-inspect-active .bottom-dock,
+#stage.depth-inspect-active .sub-ribbon,
+#stage.depth-inspect-active .hero-bottom-strip,
+#stage.depth-inspect-active .hotspot-layer {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#stage.depth-inspect-active #paper-gl-canvas,
+#stage.depth-inspect-active .screen.active .bg-video,
+#stage.depth-inspect-active .screen.active .bg-art {
+  z-index: 4;
+  transform: translate(275px, -85px) perspective(1800px) rotateY(16deg) rotateX(4deg) scale(0.46);
+  border-radius: 10px;
+  box-shadow: -18px 24px 44px rgba(4, 10, 22, 0.92), 0 0 0 2px rgba(229, 181, 92, 0.72), 0 0 42px rgba(255, 222, 140, 0.42);
+}
+#stage.depth-inspect-active .cutout-mid {
+  z-index: 10;
+  opacity: 1;
+  transform: translate(95px, -28px) perspective(1800px) rotateY(16deg) rotateX(4deg) scale(0.46);
+  box-shadow: 0 0 0 1.5px rgba(150, 207, 193, 0.62), -14px 18px 34px rgba(4, 10, 22, 0.65);
+  border-radius: 10px;
+  filter: drop-shadow(12px 16px 20px rgba(4, 10, 22, 0.85)) drop-shadow(0 0 14px rgba(150, 207, 193, 0.42));
+}
+#stage.depth-inspect-active .screen.active .title-stage,
+#stage.depth-inspect-active .screen.active .stage-overlay {
+  z-index: 18;
+  pointer-events: none;
+}
+#stage.depth-inspect-active .screen.active .title-stage {
+  background: none;
+  padding: 0;
+  transform: translate(-85px, 28px) perspective(1800px) rotateY(16deg) rotateX(4deg) scale(0.46);
+  box-shadow: 0 0 0 1.5px rgba(250, 224, 158, 0.48);
+  border-radius: 10px;
+}
+#stage.depth-inspect-active .screen.active .center-prop-stage {
+  z-index: 19;
+  width: 100%;
+  height: 100%;
+  transform: translate(-85px, 28px) perspective(1800px) rotateY(16deg) rotateX(4deg) scale(0.46);
+  background: rgba(16, 36, 58, 0.14);
+  box-shadow: 0 0 0 2px rgba(250, 224, 158, 0.58), -14px 18px 34px rgba(4, 10, 22, 0.55);
+  border-radius: 10px;
+  pointer-events: none;
+}
+#stage.depth-inspect-active .cutout-fg {
+  z-index: 26;
+  transform: translate(-265px, 85px) perspective(1800px) rotateY(16deg) rotateX(4deg) scale(0.46);
+  box-shadow: 0 0 0 2px rgba(229, 181, 92, 0.72), -18px 24px 40px rgba(4, 10, 22, 0.72);
+  border-radius: 10px;
+  filter: drop-shadow(18px 22px 26px rgba(4, 10, 22, 0.94)) drop-shadow(0 0 18px rgba(255, 224, 148, 0.34));
+}
+
+/* 四层结构指示标签（悬浮丝带标牌，仅在四层景深模式下显示） */
+#depth-callouts {
+  position: absolute;
+  inset: 0;
+  z-index: 52;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+#stage.depth-inspect-active #depth-callouts {
+  opacity: 1;
+  pointer-events: auto;
+}
+.depth-tag {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 36px;
+  border: none;
+  background: url("../assets/ui/plaque_xuan_ribbon.png") center/100% 100% no-repeat;
+  filter: drop-shadow(0 10px 22px rgba(4, 10, 20, 0.78)) drop-shadow(0 0 14px rgba(255, 224, 146, 0.25));
+  color: #162e48;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  transition: transform 0.55s var(--spring);
+}
+.depth-tag .dt-no {
+  color: #fbf3de;
+  background: #c93228;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+.dt-1 { right: 5%; top: 12%; }
+.dt-2 { right: 18%; bottom: 16%; }
+.dt-3 { left: 26%; top: 12%; }
+.dt-4 { left: 4%; bottom: 10%; }
+.depth-exit-btn {
+  position: absolute !important;
+  right: 36px;
+  bottom: 24px;
+  width: 214px;
+  height: 54px;
+  pointer-events: auto;
 }
