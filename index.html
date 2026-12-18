@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>触摸时间：寒露·纸纹秋信 — 浙江乐清细纹刻纸二十四节气数字互动游戏</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main id="stage" aria-label="触摸时间：寒露·纸纹秋信 乐清细纹刻纸交互剧场">
+      <canvas id="paper-gl-canvas" aria-hidden="true"></canvas>
+      <div class="cinema-vignette"></div>
+      <div id="ambient-light-veil" aria-hidden="true"></div>
+      <canvas id="motes-canvas" aria-hidden="true"></canvas>
+
+      <!-- 顶部全专属乐清刻纸雕刻图标导航（零编程方框） -->
+      <header class="top-hud">
+        <div class="brand-mark" id="btn-home" title="返回序幕">
+          <img class="brand-seal-icon" src="assets/ui/icon_lantern_start.png" alt="寒露宫灯印">
+          <span class="brand-title">触摸时间 · 纸纹秋信</span>
+        </div>
+
+        <nav class="act-nav interactive-chrome" aria-label="四幕游历">
+          <button class="act-pill" data-act="1" id="nav-act-1"><span class="dot"></span>一 · 寻时拨晷</button>
+          <button class="act-pill" data-act="2" id="nav-act-2"><span class="dot"></span>二 · 三候识物</button>
+          <button class="act-pill" data-act="3" id="nav-act-3"><span class="dot"></span>三 · 调色农时</button>
+          <button class="act-pill" data-act="4" id="nav-act-4"><span class="dot"></span>四 · 纸纹秋信</button>
+        </nav>
+
+        <div class="hud-actions">
+          <button class="orb-icon-btn active" id="btn-light" title="切换 WebGL 法线贴图、体积晨光与背光透射">
+            <img src="assets/ui/icon_sun_lighting.png" alt="法线打光"><span>法线打光</span>
+          </button>
+          <button class="orb-icon-btn" id="btn-pure" title="纯净赏画模式">
+            <img src="assets/ui/icon_hotspot_lamp.png" alt="纯净赏画"><span>纯净赏画</span>
+          </button>
+          <button class="orb-icon-btn" id="btn-codex" title="非遗工艺与角色图鉴">
+            <img src="assets/ui/icon_codex_book.png" alt="工艺图鉴"><span>工艺图鉴</span>
+          </button>
+          <button class="orb-icon-btn" id="btn-film" title="观览 2分55秒 完整科普影片">
+            <img src="assets/ui/icon_theater_film.png" alt="完整影片"><span>完整影片</span>
+          </button>
+          <button class="orb-icon-btn" id="btn-about" title="作品说明与 AI 辅助声明">
+            <img src="assets/ui/icon_cinnabar_seal.png" alt="作品说明"><span>作品说明</span>
+          </button>
+          <button class="orb-icon-btn active" id="btn-audio" title="丝竹音律开关">
+            <img src="assets/ui/icon_guzheng_audio.png" alt="丝竹音律"><span>丝竹开</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== 序幕主页 ==================== -->
+      <section class="screen active" id="screen-title">
+        <video class="bg-video" id="hero-video" src="assets/video/hero_loop.mp4" autoplay loop muted playsinline poster="assets/scenes/s01.jpg"></video>
+        <div class="title-stage interactive-chrome">
+          <div class="hero-block">
+            <div class="hero-eyebrow">浙江乐清细纹刻纸 · 二十四节气数字艺术互动游戏</div>
+            <h1 class="hero-title">触摸时间</h1>
+            <div class="hero-subline">
+              <img src="assets/ui/icon_cinnabar_seal.png" alt="朱砂印" style="width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.65));">
+              <span>寒露 · 黄经 195° · 纸纹秋信</span>
+            </div>
+            <p class="hero-poetic">
+              步入实时法线贴图浮雕与体积晨光穿窗透亮的乐清剪纸剧场：拨转金箔镂空黄道日晷、调温观露霜凝华、随清翁、小露、阿汐与青娘探访三候物候与雁荡秋茶，终在暖灯书案合印专属《寒露》手账。
+            </p>
+            <div class="hero-actions">
+              <button class="gf-plaque-hero" id="btn-start-journey">
+                <img class="bg-plaque" src="assets/ui/plaque_red_hero.png" alt="">
+                <img class="btn-icon" src="assets/ui/icon_lantern_start.png" alt="">
+                <span class="btn-label">启幕游历</span>
+              </button>
+              <button class="gf-plaque-celadon" id="btn-open-film-hero">
+                <img class="bg-plaque" src="assets/ui/plaque_celadon_btn.png" alt="">
+                <img class="btn-icon" src="assets/ui/icon_theater_film.png" alt="">
+                <span class="btn-label">观览 2分55秒 影片</span>
+              </button>
+              <button class="gf-xuan-ribbon" id="btn-open-codex-hero">
+                <img class="bg-plaque" src="assets/ui/plaque_xuan_ribbon.png" alt="">
+                <span class="btn-label">非遗工艺考据</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-bottom-strip">
+            <div class="floating-seals" id="hero-seal-dock">
+              <div class="floating-seals-label">寒露四印 · <strong id="seal-count-label">0 / 4</strong></div>
+            </div>
+            <div style="font-family:var(--font-sans);font-size:11px;letter-spacing:0.1em;color:rgba(255,249,236,0.78);text-shadow:0 2px 8px rgba(0,0,0,0.9);">
+              数字艺术类作品 · WebGL 法线背光实时渲染 · 含 AI 辅助生成影像与人工精修
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第一幕：干净石台居中悬浮大日晷 + 露霜双窗 ==================== -->
+      <section class="screen" id="screen-act-1">
+        <!-- 1-1 使用专为本幕生成的无重影纯净工作台背光原画 s02_clean.jpg，1-2 切换为露霜双窗动态视频 s04.mp4 -->
+        <img class="bg-art" id="act1-clean-bg" src="assets/scenes/s02_clean.jpg" alt="雁荡秋枫暖光雕花石台背景">
+        <video class="bg-video hidden-source" id="act1-video" src="assets/video/s04.mp4" autoplay loop muted playsinline poster="assets/scenes/s04.jpg"></video>
+        <div class="thermal-fx" id="act1-thermal-fx" style="display:none;">
+          <div class="fx-dew" id="fx-dew" style="opacity:0;"></div>
+          <div class="fx-frost" id="fx-frost" style="opacity:0;"></div>
+        </div>
+
+        <div class="stage-overlay interactive-chrome">
+          <div class="sub-ribbon">
+            <button class="sub-link active" id="tab-1a">一之甲 · 拨晷定节（黄经 195°）</button>
+            <button class="sub-link" id="tab-1b">一之乙 · 露与霜双窗调温</button>
+          </div>
+
+          <div class="center-prop-stage" id="stage-1a-prop">
+            <div class="dial-ring-wrap" id="dial-ring">
+              <div class="dial-pointer-top"></div>
+              <img class="dial-img" id="dial-img" src="assets/props/zodiac_dial.png" alt="乐清细纹金箔黄道日晷">
+              <div class="dial-center-readout">
+                <div class="dial-deg" id="dial-deg-txt">165°</div>
+                <div class="dial-term" id="dial-term-txt">白露</div>
+                <div class="dial-date" id="dial-date-txt">9月7日前后</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom-dock">
+            <div class="dock-row" id="stage-1a-dock">
+              <div class="dock-copy">
+                <div class="dock-kicker">天文历法交互 · 拖转悬浮乐清金箔日晷</div>
+                <h2 class="dock-title" id="dial-title">寻找太阳黄经 195° · 寒露</h2>
+                <p class="dock-desc" id="dial-feedback">拖动中央镂空金箔日晷（或轻触右侧铜雕齿轮拨钮），校准至 195° 解锁节气历法。</p>
+              </div>
+              <div class="pill-row">
+                <button class="gf-brass-knob" id="dial-minus-15" title="逆转15度"><img src="assets/ui/plaque_brass_ring.png" alt=""><span>-15°</span></button>
+                <button class="gf-brass-knob" id="dial-minus-1" title="逆转1度"><img src="assets/ui/plaque_brass_ring.png" alt=""><span>-1°</span></button>
+                <button class="gf-brass-knob" id="dial-plus-1" title="顺转1度"><img src="assets/ui/plaque_brass_ring.png" alt=""><span>+1°</span></button>
+                <button class="gf-brass-knob" id="dial-plus-15" title="顺转15度"><img src="assets/ui/plaque_brass_ring.png" alt=""><span>+15°</span></button>
+              </div>
+            </div>
+
+            <div id="stage-1b-dock" style="display:none;flex-direction:column;gap:8px;">
+              <div class="dock-row">
+                <div class="dock-copy">
+                  <div class="dock-kicker">物态科学实验 · 轻拨雕花温标观测左右双窗</div>
+                  <h2 class="dock-title">露为液态水珠，霜为凝华冰晶</h2>
+                  <p class="dock-desc" id="thermal-desc">向左调低秋夜地表温度，先后观测「露点（1°C~8°C）」与「凝华成霜（≤0°C）」。</p>
+                </div>
+                <div class="craft-slider-wrap">
+                  <span style="font-size:11.5px;color:#a8dcff;">霜 -6°C</span>
+                  <input class="craft-slider" type="range" id="temp-slider" min="-6" max="16" step="1" value="14">
+                  <span style="font-size:11.5px;color:var(--gold-bright);">晴 +16°C</span>
+                  <span class="craft-readout" id="temp-val">+14°C</span>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                <div style="display:flex;gap:16px;font-family:var(--font-sans);font-size:12px;color:var(--xuan-warm);">
+                  <span id="flag-dew">○ 待测露点（1°C~8°C）</span>
+                  <span id="flag-frost">○ 待测成霜（≤0°C）</span>
+                </div>
+                <div id="thermal-quiz" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <span style="font-size:12.5px;color:var(--gold-bright);">辨析解锁「秋露凝珠印」：温润浙南初霜较北方如何？</span>
+                  <button class="gf-plaque-celadon" data-tq="wrong" style="height:40px;min-width:130px;"><img class="bg-plaque" src="assets/ui/plaque_celadon_btn.png" alt=""><span class="btn-label" style="font-size:12px;">全国同日降霜</span></button>
+                  <button class="gf-plaque-celadon" data-tq="correct" style="height:40px;min-width:190px;"><img class="bg-plaque" src="assets/ui/plaque_celadon_btn.png" alt=""><span class="btn-label" style="font-size:12px;">因地而异，浙南来得更晚</span></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="dock-row" style="padding-top:6px;border-top:1px solid rgba(250,224,158,0.2);">
+              <div class="vo-line" id="act1-quote">寒露通常在公历十月八日或九日到来，此时太阳到达黄经一百九十五度。</div>
+              <div class="pill-row">
+                <button class="gf-xuan-ribbon" id="act1-vo-btn" style="height:38px;padding:0 32px;"><img class="bg-plaque" src="assets/ui/plaque_xuan_ribbon.png" alt=""><span class="btn-label" style="font-size:12px;">♪ 听旁白</span></button>
+                <button class="gf-plaque-hero" id="btn-act1-next" style="width:196px;height:46px;"><img class="bg-plaque" src="assets/ui/plaque_red_hero.png" alt=""><span class="btn-label" style="font-size:13px;letter-spacing:0.12em;">第二幕 · 三候识物 →</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第二幕：三候寻物与辨真 ==================== -->
+      <section class="screen" id="screen-act-2">
+        <video class="bg-video" id="act2-video" src="assets/video/s05.mp4" autoplay loop muted playsinline poster="assets/scenes/s05.jpg"></video>
+        <div class="hotspot-layer interactive-chrome" id="act2-hotspots"></div>
+
+        <div class="stage-overlay interactive-chrome">
+          <div class="sub-ribbon">
+            <button class="sub-link active" id="tab-2a">初候 · 鸿雁来宾</button>
+            <button class="sub-link" id="tab-2b">二候 · 雀入大水为蛤</button>
+            <button class="sub-link" id="tab-2c">三候 · 菊有黄华</button>
+          </div>
+
+          <div class="bottom-dock">
+            <div class="dock-row" id="stage-2a-dock">
+              <div class="dock-copy">
+                <div class="dock-kicker">寒露初候 · 轻点画面中三盏发光朱砂回纹灯印（日 / 湾 / 雁）</div>
+                <h2 class="dock-title" id="h2a-title">解码乐清湾南迁鸿雁线索（0 / 3）</h2>
+                <p class="dock-desc" id="h2a-body">雁群沿东亚海岸接续南迁，回应日照、食物与天气的变化，也为乐清湾写下秋深的消息。</p>
+              </div>
+            </div>
+
+            <div id="stage-2b-dock" style="display:none;flex-direction:column;gap:8px;">
+              <div class="dock-kicker">寒露二候 · 随阿汐于乐清湾滩涂分辨「古人诗意想象」与「科学事实」</div>
+              <div class="clam-bar" id="clam-sort-grid"></div>
+            </div>
+
+            <div class="dock-row" id="stage-2c-dock" style="display:none;">
+              <div class="dock-copy">
+                <div class="dock-kicker">寒露三候 · 随清翁调节秋分后短日照光周期</div>
+                <h2 class="dock-title">短日照诱导秋菊花芽绽放</h2>
+                <p class="dock-desc" id="h2c-body">向左缩短日照时长至 11.5 小时以下，唤醒庭院黄金秋菊并解锁「三候鸿菊印」。</p>
+              </div>
+              <div class="craft-slider-wrap">
+                <span style="font-size:11.5px;color:var(--gold-bright);">短日 10.0h</span>
+                <input class="craft-slider" type="range" id="daylight-slider" min="100" max="145" step="1" value="140">
+                <span style="font-size:11.5px;color:#b8d7cf;">长日 14.5h</span>
+                <span class="craft-readout" id="daylight-val">14.0h</span>
+              </div>
+            </div>
+
+            <div class="dock-row" style="padding-top:6px;border-top:1px solid rgba(250,224,158,0.2);">
+              <div class="vo-line" id="act2-quote">寒露初候，鸿雁来宾。雁群沿东亚海岸接续南迁，也为乐清湾写下秋深的消息。</div>
+              <div class="pill-row">
+                <button class="gf-xuan-ribbon" id="act2-vo-btn" style="height:38px;padding:0 32px;"><img class="bg-plaque" src="assets/ui/plaque_xuan_ribbon.png" alt=""><span class="btn-label" style="font-size:12px;">♪ 听旁白</span></button>
+                <button class="gf-plaque-hero" id="btn-act2-next" style="width:196px;height:46px;"><img class="bg-plaque" src="assets/ui/plaque_red_hero.png" alt=""><span class="btn-label" style="font-size:13px;letter-spacing:0.12em;">第三幕 · 调色农时 →</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第三幕：实拍感三态刻纸枫叶 & 采秋茶 ==================== -->
+      <section class="screen" id="screen-act-3">
+        <video class="bg-video" id="act3-video" src="assets/video/s08.mp4" autoplay loop muted playsinline poster="assets/scenes/s08.jpg"></video>
+        <div class="hotspot-layer interactive-chrome" id="act3-tea-layer"></div>
+
+        <div class="stage-overlay interactive-chrome">
+          <div class="sub-ribbon">
+            <button class="sub-link active" id="tab-3a">三之甲 · 秋叶色素显色实验</button>
+            <button class="sub-link" id="tab-3b">三之乙 · 雁荡云雾采秋茶</button>
+          </div>
+
+          <div class="center-prop-stage" id="stage-3a-prop">
+            <div class="maple-specimen-stage">
+              <img class="maple-layer" id="maple-green" src="assets/props/maple_green.png" alt="青瓷叶绿素刻纸枫叶" style="opacity:1;">
+              <img class="maple-layer" id="maple-yellow" src="assets/props/maple_yellow.png" alt="鎏金类胡萝卜素刻纸枫叶" style="opacity:0;">
+              <img class="maple-layer" id="maple-red" src="assets/props/maple_red.png" alt="朱砂花青素刻纸枫叶" style="opacity:0;">
+              <div class="maple-caption" id="leaf-state-label">青瓷绿叶 · 叶绿素主导</div>
+            </div>
+          </div>
+
+          <div class="bottom-dock">
+            <div class="dock-row" id="stage-3a-dock">
+              <div class="dock-copy" style="max-width:430px;">
+                <div class="dock-kicker">植物色素光学实验 · 实拍乐清细纹刻纸标本</div>
+                <h2 class="dock-title">调出「鎏金黄叶」与「雁荡红枫」</h2>
+                <div style="font-family:var(--font-sans);font-size:12px;color:var(--xuan-warm);display:flex;flex-direction:column;gap:2px;">
+                  <span id="flag-yellow">○ 鎏金黄叶（叶绿素 ≤ 35%，花青素 ≤ 35%）</span>
+                  <span id="flag-red">○ 雁荡红枫（叶绿素 ≤ 30%，花青素 ≥ 70%）</span>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;min-width:420px;">
+                <div class="craft-slider-wrap" style="min-width:0;">
+                  <span style="font-size:12px;min-width:74px;">叶绿素留存</span>
+                  <input class="craft-slider" type="range" id="chl-slider" min="5" max="100" value="88">
+                  <span class="craft-readout" id="chl-val" style="font-size:16px;min-width:48px;">88%</span>
+                </div>
+                <div class="craft-slider-wrap" style="min-width:0;">
+                  <span style="font-size:12px;min-width:74px;">花青素积累</span>
+                  <input class="craft-slider" type="range" id="ant-slider" min="0" max="100" value="8">
+                  <span class="craft-readout" id="ant-val" style="font-size:16px;min-width:48px;">8%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="dock-row" id="stage-3b-dock" style="display:none;">
+              <div class="dock-copy">
+                <div class="dock-kicker">山海农时互动 · 随青娘轻采碧玉金脉秋茶嫩芽</div>
+                <h2 class="dock-title">雁荡云雾茶山采摘一芽一叶（<span id="tea-count">0</span> / 5）</h2>
+                <p class="dock-desc" id="tea-note">轻点右侧梯田茶垄间飘浮的 5 枚「一芽一叶」青瓷茶芽徽章收入竹篓，解锁「山海农茶印」。</p>
+              </div>
+            </div>
+
+            <div class="dock-row" style="padding-top:6px;border-top:1px solid rgba(250,224,158,0.2);">
+              <div class="vo-line" id="act3-quote">叶绿素逐渐减少，让黄色显露；一些树叶积累花青素，渐渐变红。</div>
+              <div class="pill-row">
+                <button class="gf-xuan-ribbon" id="act3-vo-btn" style="height:38px;padding:0 32px;"><img class="bg-plaque" src="assets/ui/plaque_xuan_ribbon.png" alt=""><span class="btn-label" style="font-size:12px;">♪ 听旁白</span></button>
+                <button class="gf-plaque-hero" id="btn-act3-next" style="width:196px;height:46px;"><img class="bg-plaque" src="assets/ui/plaque_red_hero.png" alt=""><span class="btn-label" style="font-size:13px;letter-spacing:0.12em;">第四幕 · 纸纹秋信 →</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第四幕：重阳登高 & 暖灯立体手账书案 ==================== -->
+      <section class="screen" id="screen-act-4">
+        <video class="bg-video" id="act4-video" src="assets/video/s11.mp4" autoplay loop muted playsinline poster="assets/scenes/s11.jpg"></video>
+        <img class="bg-art hidden-source" id="act4-desk-bg" src="assets/scenes/s12_desk.jpg" alt="暖灯立体纸雕手账书案背景">
+
+        <div class="stage-overlay interactive-chrome">
+          <div class="sub-ribbon">
+            <button class="sub-link active" id="tab-4a">四之甲 · 登高赏菊（寒露与重阳）</button>
+            <button class="sub-link" id="tab-4b">四之乙 · 小露的寒露手账工坊</button>
+          </div>
+
+          <div class="workshop-stage" id="stage-4b-body" style="display:none;">
+            <canvas id="bookmark-preview" width="1280" height="720"></canvas>
+            <div class="workshop-side">
+              <div class="dock-kicker" style="text-align:center;">轻触点亮刻纸秋信四印</div>
+              <div class="seal-pick-grid" id="workshop-seals"></div>
+              <div class="motto-switcher">
+                <button class="motto-arrow" id="motto-prev" title="上一句题跋">‹</button>
+                <div class="motto-text-preview" id="motto-preview-txt"></div>
+                <button class="motto-arrow" id="motto-next" title="下一句题跋">›</button>
+              </div>
+              <button class="gf-plaque-hero" id="btn-download-bookmark" style="width:236px;height:58px;">
+                <img class="bg-plaque" src="assets/ui/plaque_red_hero.png" alt="">
+                <img class="btn-icon" src="assets/ui/icon_stylus_workshop.png" alt="" style="width:26px;height:26px;">
+                <span class="btn-label" style="font-size:13.5px;letter-spacing:0.12em;">合印保存高清书签</span>
+              </button>
+              <button class="gf-xuan-ribbon" id="btn-watch-full-end" style="height:40px;">
+                <img class="bg-plaque" src="assets/ui/plaque_xuan_ribbon.png" alt="">
+                <span class="btn-label" style="font-size:12.5px;">步入光影剧场 · 观览全片</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bottom-dock">
+            <div class="dock-row" id="stage-4a-dock">
+              <div class="dock-copy">
+                <div class="dock-kicker">民俗与历法辨析 · 清翁携小露登高远眺</div>
+                <h2 class="dock-title">为何寒露与重阳相近，却不年年重合？</h2>
+                <p class="dock-desc" id="chongyang-fb">答对解锁第 4 枚印章「登高菊灯印」，开启小露的《寒露·纸纹秋信》手账工坊。</p>
+              </div>
+              <div class="pill-row">
+                <button class="gf-plaque-celadon" data-cq="correct" style="min-width:255px;height:48px;"><img class="bg-plaque" src="assets/ui/plaque_celadon_btn.png" alt=""><span class="btn-label" style="font-size:12px;">重阳依农历九九，寒露依黄经195°</span></button>
+                <button class="gf-plaque-celadon" data-cq="wrong" style="min-width:210px;height:48px;"><img class="bg-plaque" src="assets/ui/plaque_celadon_btn.png" alt=""><span class="btn-label" style="font-size:12px;">同由农历固定，仅因习俗错开</span></button>
+              </div>
+            </div>
+
+            <div class="dock-row" style="padding-top:6px;border-top:1px solid rgba(250,224,158,0.2);">
+              <div class="vo-line" id="act4-quote">一刀细纹，一滴秋露，一行南雁，一畦新稻，都是寒露的消息。读懂节气，便懂得何时耕耘，何时收获，何时等待。</div>
+              <div class="pill-row">
+                <button class="gf-xuan-ribbon" id="act4-vo-btn" style="height:38px;padding:0 32px;"><img class="bg-plaque" src="assets/ui/plaque_xuan_ribbon.png" alt=""><span class="btn-label" style="font-size:12px;">♪ 听旁白</span></button>
+                <button class="gf-plaque-hero" id="btn-back-home" style="width:176px;height:46px;"><img class="bg-plaque" src="assets/ui/plaque_red_hero.png" alt=""><span class="btn-label" style="font-size:13px;">返回序幕首页</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 完整影片剧场 ==================== -->
+      <div class="modal" id="modal-film">
+        <div class="modal-header">
+          <h2>光影剧场 · 《触摸时间：寒露·纸纹秋信》完整影片（2分55秒）</h2>
+          <button class="gf-xuan-ribbon" data-close-modal="modal-film" style="height:38px;"><img class="bg-plaque" src="assets/ui/plaque_xuan_ribbon.png" alt=""><span class="btn-label">关闭返回</span></button>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">
+          <video class="film-player" id="full-film-video" controls preload="metadata" poster="assets/scenes/s01.jpg" src="assets/video/full_film_web.mp4"></video>
+          <p style="margin:0;font-family:var(--font-sans);font-size:12.5px;color:var(--xuan-warm);">
+            12 镜连贯浙江乐清细纹刻纸背光剧场影像 · 原创四乐章江南室内乐 · -16 LUFS 广播级三轨混音 · 零水印
+          </p>
+        </div>
+      </div>
+
+      <!-- ==================== 非遗工艺与四角色图鉴 ==================== -->
+      <div class="modal" id="modal-codex">
+        <div class="modal-header">
+          <h2>非遗考据 · 乐清细纹刻纸四层背光结构与原创角色图鉴</h2>
+          <button class="gf-xuan-ribbon" data-close-modal="modal-codex" style="height:38px;"><img class="bg-plaque" src="assets/ui/plaque_xuan_ribbon.png" alt=""><span class="btn-label">关闭返回</span></button>
+        </div>
+        <div class="modal-body">
+          <div class="codex-hero-row">
+            <img src="assets/scenes/cast_sheet.jpg" alt="四位原创乐清细纹刻纸角色设定图">
+            <img src="assets/scenes/craft_exploded.jpg" alt="2.5D 乐清细纹刻纸四层背光结构爆炸图">
+          </div>
+          <div class="codex-strip" id="codex-chars" style="margin-bottom:14px;"></div>
+          <div class="codex-strip" id="codex-patterns"></div>
+        </div>
+      </div>
+
+      <!-- ==================== 作品说明与 AI 辅助显著声明 ==================== -->
+      <div class="modal" id="modal-about">
+        <div class="modal-header">
+          <h2>作品说明与 AI 辅助设计显著标注</h2>
+          <button class="gf-xuan-ribbon" data-close-modal="modal-about" style="height:38px;"><img class="bg-plaque" src="assets/ui/plaque_xuan_ribbon.png" alt=""><span class="btn-label">关闭返回</span></button>
+        </div>
+        <div class="modal-body" style="max-width:860px;font-family:var(--font-sans);line-height:1.85;font-size:14px;">
+          <p><strong>作品名称：</strong>《触摸时间：寒露·纸纹秋信》—— 浙江乐清细纹刻纸二十四节气数字互动游戏与科普影像</p>
+          <p><strong>参赛类别：</strong>二十四节气文化作品设计大赛 · C. 数字艺术类（数字游戏作品 / 动态数字创意影像）</p>
+          <p><strong>视听与技术特色：</strong>以国家级非遗「浙江乐清细纹刻纸」及首饰龙背光灯彩工艺为核心视觉语言，全程由动态剪纸影像与 `gflow` 精雕立体UI资产主导，并嵌入 WebGL 三频切线空间法线贴图、体积晨光光束、加强次表面背光透射与鼠标环境聚光照明系统。</p>
+          <div style="padding:14px 18px;border-left:3px solid #e44a3c;background:rgba(201,50,40,0.16);margin-top:14px;">
+            <strong style="color:var(--gold-bright);">【AI 辅助设计显著标注】</strong><br>
+            本作品遵照赛事规则采用 AI 辅助设计工作流：部分乐清细纹刻纸分镜原画、动态镜头片段、交互日晷、三态枫叶标本、四枚刻纸纹章与定制UI雕件在人工设定风格锚点与四位原创角色三视图约束下由生成式 AI 辅助生成；科普剧本策划、科学事实校核、四幕 HTML5 数字游戏交互逻辑、WebGL 法线光照着色器、原创四乐章江南室内乐合成与 -16 LUFS 混音、OpenMotion 剪辑及展示海报/宣传海报统筹均由创作者设计与二次精修完成。
+          </div>
+          <p style="margin-top:14px;font-size:12px;color:var(--xuan-warm);">匿名评审声明：本游戏、影片、展板及宣传海报全程不含任何参赛者个人姓名、指导教师姓名与所属院校单位信息。</p>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </main>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/paper_shader.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
